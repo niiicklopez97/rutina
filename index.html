@@ -92,7 +92,7 @@ nav a{flex:1;min-height:68px;display:flex;flex-direction:column;align-items:cent
 // id, nombre, series, reps mín, reps máx, RIR, descanso, salto kg, músculo, técnica, alternativa. Los id no deben cambiar: los datos guardados dependen de ellos.
 const DAYS=[
 {d:'Lunes',s:'Lun',t:'Empuje',c:'#ff6a5c',h:104,x:[
-['banca','Press banca con barra',4,6,8,2,'3 min',2.5,'Pecho','Escápulas juntas y pies firmes. Baja en 2 s hasta tocar el pecho.','Press en máquina'],
+['banca','Press banca en máquina',4,6,8,2,'3 min',2.5,'Pecho','Escápulas juntas y pies firmes. Baja en 2 s hasta tocar el pecho.','Press con mancuernas'],
 ['incl-manc','Press inclinado con mancuernas',3,8,10,2,'2 min',2,'Pecho superior','Banco a 30°. Codos a unos 45° del cuerpo.','Press inclinado en multipower'],
 ['cruces','Cruces en polea',3,12,15,1,'60-90 s',2.5,'Pecho','Codos algo flexionados y fijos. Junta las manos delante del pecho y aprieta 1 s.','Aperturas en máquina (contractora)'],
 ['hombro-manc','Press de hombro con mancuernas',3,8,10,2,'2 min',2,'Hombro','Sentado, abdomen firme, sin arquear la zona lumbar.','Press de hombro en máquina'],
@@ -130,7 +130,7 @@ const DAYS=[
 ['crunch-maq','Crunch en máquina',3,10,15,1,'60 s',2.5,'Abdomen','Suelta el aire al encogerte.','Crunch en polea']]}
 ].map(D=>({...D,x:D.x.map(([id,n,s,a,b,rir,rest,inc,m,tec,alt])=>({id,n,s,a,b,rir,rest,inc,m,tec,alt}))}));
 // Diferencias entre el dibujo y tu ejercicio, cuando no son idénticos.
-const OJO={'triceps-cabeza':'El dibujo lo hace con un brazo; tú, con los dos.','remo-apoyado':'El dibujo no lleva apoyo; tú, con el pecho pegado al banco.','laterales-polea':'Mismo gesto, pero tú con la polea abajo y un brazo cada vez.','hip-thrust':'El dibujo es en el suelo y sin peso; tú, con la espalda alta en el banco y la barra sobre la cadera.','bulgara':'El dibujo lleva barra; tú, una mancuerna en cada mano.','frances':'El dibujo lleva barra recta; tú, la barra Z.','curl-z':'Tú, con la barra Z.','ext-cuad':'En el dibujo se queda a medias; tú, estira las rodillas del todo.'};
+const OJO={'banca':'El dibujo es en multipower; tú, en la máquina de palanca con discos. Mismo gesto.','triceps-cabeza':'El dibujo lo hace con un brazo; tú, con los dos.','remo-apoyado':'El dibujo no lleva apoyo; tú, con el pecho pegado al banco.','laterales-polea':'Mismo gesto, pero tú con la polea abajo y un brazo cada vez.','hip-thrust':'El dibujo es en el suelo y sin peso; tú, con la espalda alta en el banco y la barra sobre la cadera.','bulgara':'El dibujo lleva barra; tú, una mancuerna en cada mano.','frances':'El dibujo lleva barra recta; tú, la barra Z.','curl-z':'Tú, con la barra Z.','ext-cuad':'En el dibujo se queda a medias; tú, estira las rodillas del todo.'};
 const MS=[['peso','Peso (kg)'],['cintura','Cintura (cm)'],['brazo','Brazo (cm)'],['pecho','Pecho (cm)'],['muslo','Muslo (cm)']];
 const GUIDE=[
 ['Cómo apuntar','Elige semana y día. En cada ejercicio, pon los kilos y las repeticiones de cada serie. Se guarda solo.'],
@@ -249,7 +249,7 @@ function paint(){
     for(let i=0;i<n;i++){const ti=tSerie(x,day,week,i),wi=$('i-'+x.id+'_k'+i);if(wi)wi.placeholder=isN(ti)?f(ti):'kg';
       const hint=q('t'+i);if(hint)hint.textContent=isN(ti)?'objetivo '+f(ti)+' kg':'';
       const vv=vSerie(x,day,week,i),o=q('v'+i);o.className='sv'+({sube:' s',repite:' r',baja:' b'}[vv]||'');
-      o.textContent={'':'',falta:'',desc:'Descarga: sin buscar peso',kg:'Falta el peso',sube:`↑ Sube: la próxima, ${f(next(x,ks[i],vv))} kg`,repite:`= Mantén ${f(ks[i])} kg; busca 1 rep más`,baja:`↓ Baja: la próxima, ${f(next(x,ks[i],vv))} kg`}[vv];o.hidden=!o.textContent}
+      const r=rs[i];o.textContent={'':'',falta:'',desc:'Semana de descarga: hoy no fuerces, deja 2-3 reps en reserva.',kg:'Apunta el peso y te digo si subir o mantener.',sube:`La próxima sube a ${f(next(x,ks[i],vv))} kg: con ${r} reps has llegado al tope del rango, vas sobrado.`,repite:`Quédate en ${f(ks[i])} kg: ${r} reps está dentro del rango, buen trabajo. Suma 1 rep antes de subir.`,baja:`La próxima baja a ${f(next(x,ks[i],vv))} kg: ${r} reps se queda por debajo de ${x.a}, mejor hacerlo limpio.`}[vv];o.hidden=!o.textContent}
     const o=q('r'),left=n-c;o.className='res';o.textContent=DL(week)?'Descarga: no busques más peso hoy':c<n?(left===1?'Queda 1 serie':`Quedan ${left} series`):'';o.hidden=!o.textContent}
   const a=allSets(day,week),d=doneSets(day,week);$('cnt').textContent=d+'/'+a;$('fx').textContent=d>=a?'Entreno completado':`series, ${ex} de ${DAYS[day].x.length} ejercicios`;
   document.querySelectorAll('#bar button').forEach((b,i)=>b.style.setProperty('--p',doneSets(i,week)/allSets(i,week)*100+'%'));
