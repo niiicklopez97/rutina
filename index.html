@@ -40,7 +40,7 @@ main{padding-top:18px}
 .hd h3{font-size:22px}.hd p{font-size:15px;color:var(--soft);line-height:1.35;margin-top:2px}.hd>svg{color:var(--soft);transition:transform .2s}[aria-expanded=true]>svg{transform:rotate(180deg)}
 .in{padding:2px 16px 16px;max-width:640px}
 .tg{display:grid;grid-template-columns:repeat(2,auto);justify-content:space-between;gap:10px;padding:14px 0;border-block:1px solid var(--line);margin-bottom:14px}.tg p{font-size:14px;color:var(--soft)}.tg b{display:block;color:var(--ink);font:700 28px/1.1 "Barlow Condensed",sans-serif}.tg .k b{color:var(--a)}
-figure{margin:0 0 10px;padding:14px 14px 8px;background:#141518;border-radius:16px}figure img{display:block;width:100%;height:auto;max-width:460px;margin:auto}figure div{max-width:460px;margin-inline:auto;display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:14px;color:var(--soft);margin-top:6px}.cue{line-height:1.4}.ojo{margin-top:6px;font-size:15px;line-height:1.4;color:#ffd98a}.in .tg{margin-top:12px}
+figure{margin:0 0 10px;padding:14px 14px 8px;background:#141518;border-radius:16px}figure img{display:block;width:100%;height:auto;max-width:460px;margin:auto}figure div{max-width:460px;margin-inline:auto;display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:14px;color:var(--soft);margin-top:6px}.cue{line-height:1.4}.ojo{margin-top:6px;font-size:15px;line-height:1.4;color:#ffd98a}.mynote{margin:8px 0 0;font-size:15px;font-weight:600;line-height:1.4;color:var(--a)}.in .tg{margin-top:12px}
 .prev{font-size:15px;color:var(--soft);margin-bottom:12px}
 label{font-size:14px;color:var(--soft);display:block}
 input,textarea{display:block;width:100%;background:var(--in);border:2px solid transparent;border-radius:14px;color:var(--ink)}
@@ -53,6 +53,7 @@ input{height:56px;text-align:center;font-size:23px;font-weight:600;margin-top:4p
 .val{margin-top:14px;background:var(--in);border-radius:14px;padding:12px 16px}.vh{font:700 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.6px;text-transform:uppercase;color:var(--a);margin-bottom:5px}.vm{font-size:15px;line-height:1.4;color:var(--ink)}
 .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.act button{flex:1 1 130px;padding-inline:10px}
 details{margin-top:6px}summary{min-height:46px;display:flex;align-items:center;color:var(--soft);cursor:pointer;font-size:15px;text-decoration:underline;text-underline-offset:4px;list-style:none}summary::-webkit-details-marker{display:none}details p{margin-bottom:8px}textarea{padding:12px;min-height:70px;margin-top:4px;resize:vertical;font-size:16px}
+.alts{display:grid;gap:10px;margin:4px 0 12px}.altc{display:flex;align-items:center;gap:10px}.altc img{width:124px;height:62px;object-fit:contain;background:var(--in);border-radius:10px;flex:none}.altc .adot{width:7px;height:7px;border-radius:50%;background:var(--a);flex:none;margin:0 9px}.altc .an{font-weight:600;font-size:15px;color:var(--ink)}.altc .ac{font-size:13px;color:var(--soft);margin-top:1px}
 #tb{position:fixed;inset:auto 0 calc(76px + env(safe-area-inset-bottom));z-index:6;padding-inline:12px}#tb>div{max-width:600px;margin:auto;background:var(--ink);color:#101113;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px #000a}#tb section{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 18px}#tb b{font:700 38px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;flex:1}#tb b.e{font-size:24px}#tb button{min-height:46px;padding:0 15px;border-radius:12px;background:#101113;color:#fff;font-weight:600}#tb button:first-of-type{background:#dcdad4;color:#101113}#tb #tl{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;padding:0 18px 8px;background:none;color:#101113;border-radius:0;font-size:15px}#tl i{width:46px;height:28px;border-radius:14px;background:#a9a7a1;padding:3px;transition:background .2s}#tl i::before{content:"";display:block;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}#tl[aria-checked=true] i{background:#d9432e}#tl[aria-checked=true] i::before{transform:translateX(18px)}
 #tg{height:5px;background:#d9432e;transition:width .25s linear}
 </style>
@@ -131,6 +132,42 @@ const DAYS=[
 ['gemelo-sent','Gemelo sentado',3,12,15,1,'60 s',2.5,'Gemelo','Recorrido completo, sin rebotes.','Gemelo en prensa'],
 ['crunch-maq','Crunch en máquina',3,10,15,1,'60 s',5,'Abdomen','Suelta el aire al encogerte.','Crunch en polea']]}
 ].map(D=>({...D,x:D.x.map(([id,n,s,a,b,rir,rest,inc,m,tec,alt])=>({id,n,s,a,b,rir,rest,inc,m,tec,alt}))}));
+const EX=Object.fromEntries(DAYS.flatMap(D=>D.x.map(x=>[x.id,x])));
+// Alternativas por ejercicio (mismo músculo y estilo). Texto = id de la rutina (reusa su dibujo); array = [nombre, pista] sin dibujo.
+const ALT={
+banca:['incl-barra','incl-manc','aperturas'],
+'incl-manc':['incl-barra','banca',['Press inclinado en máquina','mismo ángulo, guiado']],
+cruces:['aperturas',['Aperturas con mancuernas','tumbado en banco plano']],
+'incl-barra':['incl-manc','banca'],
+aperturas:['cruces',['Aperturas con mancuernas','en banco plano']],
+jalon:['jalon-neutro',['Dominadas asistidas','mismo tirón vertical']],
+'remo-apoyado':['remo-manc','remo-polea'],
+'remo-polea':['remo-apoyado','remo-manc'],
+'jalon-neutro':['jalon',['Dominadas supinas','agarre estrecho']],
+'remo-manc':['remo-apoyado','remo-polea'],
+'face-pull':[['Pájaros en polea','hombro posterior'],['Pájaros con mancuernas','inclinado hacia delante']],
+'hombro-manc':[['Press militar en máquina','guiado, mismo empuje'],['Press con barra sentado','mismo patrón']],
+laterales:['laterales-polea',['Elevaciones en máquina','si hay contractora de hombro']],
+'laterales-polea':['laterales',['Elevaciones en máquina','guiado']],
+'triceps-polea':['triceps-cabeza','frances'],
+'triceps-cabeza':['triceps-polea','frances'],
+frances:['triceps-cabeza',['Extensión con mancuerna','a una o dos manos']],
+'curl-z':['curl-incl','martillo'],
+martillo:['curl-z',['Curl en polea con cuerda','agarre neutro']],
+'curl-incl':['curl-z','martillo'],
+sentadilla:['prensa',['Sentadilla hack','guiada, para cuádriceps']],
+prensa:['sentadilla',['Sentadilla hack','guiada']],
+'ext-cuad':[['Sentadilla sissy','aísla el cuádriceps'],'prensa'],
+'femoral-tumb':['femoral-sent','rumano'],
+'femoral-sent':['femoral-tumb','rumano'],
+rumano:['femoral-tumb',['Buenos días con barra','cadera y femoral']],
+'hip-thrust':[['Puente de glúteo en máquina','mismo empuje de cadera'],['Patada de glúteo en polea','una pierna cada vez']],
+bulgara:[['Zancadas con mancuernas','cuádriceps y glúteo'],'prensa'],
+'gemelo-pie':['gemelo-sent',['Gemelo en prensa','empuja con la puntera']],
+'gemelo-sent':['gemelo-pie',['Gemelo en prensa','con la puntera']],
+'crunch-polea':['crunch-maq',['Encogimientos en el suelo','sin material']],
+'crunch-maq':['crunch-polea',['Elevaciones de piernas','colgado o en banco']]};
+const altList=id=>(ALT[id]||[]).map(a=>{const r=typeof a==='string'&&EX[a];return r?{n:r.n,c:r.m,img:window.DIBUJOS?.[r.id]}:{n:a[0],c:a[1],img:''}});
 // Diferencias entre el dibujo y tu ejercicio, cuando no son idénticos.
 const OJO={'banca':'El dibujo es en multipower; tú, en la máquina de palanca con discos. Mismo gesto.','triceps-cabeza':'El dibujo lo hace con un brazo; tú, con los dos.','remo-apoyado':'El dibujo no lleva apoyo; tú, con el pecho pegado al banco.','laterales-polea':'Mismo gesto, pero tú con la polea abajo y un brazo cada vez.','hip-thrust':'El dibujo es en el suelo y sin peso; tú, con la espalda alta en el banco y la barra sobre la cadera.','bulgara':'El dibujo lleva barra; tú, una mancuerna en cada mano.','frances':'El dibujo lleva barra recta; tú, la barra Z.','curl-z':'Tú, con la barra Z.','ext-cuad':'En el dibujo se queda a medias; tú, estira las rodillas del todo.'};
 const MS=[['peso','Peso (kg)'],['cintura','Cintura (cm)'],['brazo','Brazo (cm)'],['pecho','Pecho (cm)'],['muslo','Muslo (cm)']];
@@ -187,7 +224,7 @@ async function restore(file){
   const m=$('bm');let o;try{o=JSON.parse(await file.text())}catch{}
   if(o?.app!=='rutina'||!o.data||typeof o.data!=='object')return m.textContent='Ese archivo no es una copia de la rutina.';
   if(Object.keys(data).length&&!confirm('Se sustituirá todo lo apuntado en este móvil por lo que hay en la copia. ¿Seguir?'))return;
-  const clean={};for(const[k,v]of Object.entries(o.data))if(/^(s\d+-\d|m\d+)$/.test(k)&&v&&typeof v==='object')clean[k]=Object.fromEntries(Object.entries(v).filter(([,x])=>isN(x)||typeof x==='string'));
+  const clean={};for(const[k,v]of Object.entries(o.data))if(/^(s\d+-\d|m\d+|notas)$/.test(k)&&v&&typeof v==='object')clean[k]=Object.fromEntries(Object.entries(v).filter(([,x])=>isN(x)||typeof x==='string'));
   data=clean;store();build();m.textContent=fail?'No se ha podido guardar la copia.':'Copia recuperada.'
 }
 
@@ -244,10 +281,10 @@ function build(){
   document.querySelectorAll('#bar button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===day);b.children[0].textContent=date(week,i).getDate();b.setAttribute('aria-label',`${DAYS[i].d} ${dm(date(week,i),'long')}, ${DAYS[i].t}`)});
   $('when').textContent=D.d;$('dt').textContent=D.t;$('dl').hidden=!DL(week);$('mw').textContent='semana '+week;$('body').innerHTML=bodySvg(D.x);
   $('exs').innerHTML=D.x.map((x,j)=>{const n=sets(x,week),nx=D.x[j+1];return`<article class="ex" data-x="${x.id}"><button class="hd" data-h="${x.id}" aria-controls="c-${x.id}"><span class="o"><span data-o="i"></span></span><div><h3>${x.n}</h3><p data-o="s"></p></div>${CH}</button>
-<div class="in" id="c-${x.id}">${window.DIBUJOS?.[x.id]?`<figure><img src="${DIBUJOS[x.id]}" alt="${x.n}: posición inicial a la izquierda y final a la derecha"><div aria-hidden="true"><span>Inicio</span><span>Final</span></div></figure>`:''}<p class="cue">${x.tec}</p>${OJO[x.id]?`<p class="ojo">${OJO[x.id]}</p>`:''}<div class="tg"><p><b>${n} × ${x.a}-${x.b}</b>series y reps</p><p><b>${DL(week)?'4+':x.rir}</b>en reserva</p></div><p class="prev" data-o="p"></p>
+<div class="in" id="c-${x.id}">${window.DIBUJOS?.[x.id]?`<figure><img src="${DIBUJOS[x.id]}" alt="${x.n}: posición inicial a la izquierda y final a la derecha"><div aria-hidden="true"><span>Inicio</span><span>Final</span></div></figure>`:''}<p class="cue">${x.tec}</p>${OJO[x.id]?`<p class="ojo">${OJO[x.id]}</p>`:''}<p class="mynote" data-o="mn" hidden></p><div class="tg"><p><b>${n} × ${x.a}-${x.b}</b>series y reps</p><p><b>${DL(week)?'4+':x.rir}</b>en reserva</p></div><p class="prev" data-o="p"></p>
 <div class="sers">${Array.from({length:n},(_,i)=>`<div class="ser"><p class="sl"><b>Serie ${i+1}</b><span data-o="t${i}"></span></p><div class="pair"><label>Kilos<input id="i-${x.id}_k${i}" data-k="${x.id}_k${i}" inputmode="decimal" autocomplete="off"></label><label>Reps<input id="i-${x.id}_${i}" data-k="${x.id}_${i}" data-r inputmode="numeric" autocomplete="off" placeholder="${x.a}-${x.b}"></label></div></div>`).join('')}</div>
 <div class="val" data-o="aw" hidden><p class="vh">Valoración</p><p class="vm" data-o="a"></p></div><div class="act"><button class="pri" data-t="${secs(x.rest)}">Descansar ${x.rest.replace(/^.*-/,'')}</button>${nx?`<button class="sec" data-n="${nx.id}">Siguiente ejercicio</button>`:''}</div>
-<details><summary>Alternativa y notas</summary><p class="soft">Si está ocupado: ${x.alt}. Descanso: ${x.rest}.</p><label>Notas<textarea id="i-${x.id}_n" data-k="${x.id}_n" maxlength="500"></textarea></label></details></div></article>`}).join('');
+<details><summary>Alternativas y notas</summary><p class="soft">Si la máquina está ocupada, cambia por una de estas (mismo músculo):</p><div class="alts">${altList(x.id).map(a=>`<div class="altc">${a.img?`<img src="${a.img}" alt="${a.n}" loading="lazy">`:'<span class="adot" aria-hidden="true"></span>'}<div><p class="an">${a.n}</p>${a.c?`<p class="ac">${a.c}</p>`:''}</div></div>`).join('')}</div><p class="soft">Descanso: ${x.rest}.</p><label>Nota fija (ajuste de máquina, agarre…)<textarea id="i-${x.id}_n" data-note="${x.id}" maxlength="500" placeholder="Ej.: asiento 4, agarre cerrado"></textarea></label><p class="soft" style="margin-top:6px">Se guarda para este ejercicio y aparece arriba cada semana.</p></details></div></article>`}).join('');
   ls.set('rutina-ui',{week,day,at:Date.now()});paint()
 }
 const fill=(el,v)=>{if(el===document.activeElement||el.getAttribute('aria-invalid')==='true')return;const s=v==null?'':isN(v)?f(v).replace(/\./g,''):String(v);if(el.value!==s)el.value=s};
@@ -259,6 +296,7 @@ function paint(){
     q('s').textContent=c?rs.map((r,i)=>isN(r)?`${isN(ks[i])?f(ks[i])+'×':''}${r}`:'').filter(Boolean).join(', '):`${n} × ${x.a}-${x.b}`;
     el.querySelector('.hd').setAttribute('aria-expanded',open===x.id);el.querySelector('.in').hidden=open!==x.id;
     el.querySelectorAll('[data-k]').forEach(i=>fill(i,val(doc,i.dataset.k)));
+    const na=el.querySelector('[data-note]'),nv=val('notas',x.id);if(na&&na!==document.activeElement)na.value=nv??'';const mn=q('mn');mn.hidden=!nv;mn.textContent=nv?'Nota: '+nv:'';
     const pw=week===7?5:week-1,pk=week>1?kgs(x,day,pw):[],pr=week>1?reps(x,day,pw):[],pny=pr.some(isN)||pk.some(isN);
     q('p').hidden=!pny;q('p').textContent=pny?`Semana ${pw}: ${pr.map((r,i)=>isN(r)?`${isN(pk[i])?f(pk[i])+'×':''}${r}`:(isN(pk[i])?f(pk[i])+' kg':'')).filter(Boolean).join(', ')}`:'';
     for(let i=0;i<n;i++){const ti=tSerie(x,day,week,i),wi=$('i-'+x.id+'_k'+i);if(wi)wi.placeholder=isN(ti)?f(ti):'kg';
@@ -285,7 +323,7 @@ function paint(){
   $('mt').innerHTML=rows.length?`<table><thead><tr><th>Sem.</th>${MS.map(([,l])=>`<th>${l.split(' ')[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${isN(c)?f(c):''}</td>`).join('')}</tr>`).join('')}</tbody></table>`:''
 }
 const num=(s,int)=>{s=s.trim().replace(',','.');if(!s)return null;const n=+s;return isFinite(n)&&n>=0&&n<=(int?200:1000)&&(!int||Number.isInteger(n))?n:undefined};
-document.addEventListener('input',e=>{touched=true;const el=e.target,k=el.dataset.k,m=el.id.startsWith('m-');if(!k&&!m)return;
+document.addEventListener('input',e=>{touched=true;const el=e.target;if('note'in el.dataset){put('notas',el.dataset.note,el.value.trim()||null);paint();return}const k=el.dataset.k,m=el.id.startsWith('m-');if(!k&&!m)return;
   if(el.tagName==='TEXTAREA')put(did(week,day),k,el.value||null);
   else{const n=num(el.value,'r'in el.dataset);el.setAttribute('aria-invalid',n===undefined);if(n===undefined)return;m?put('m'+week,el.id.slice(2),n):put(did(week,day),k,n)}
   paint()});
