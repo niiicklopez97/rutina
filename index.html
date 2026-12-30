@@ -62,8 +62,8 @@ details{margin-top:6px}summary{min-height:46px;display:flex;align-items:center;c
 .lead{margin:8px 0 18px;max-width:62ch;color:var(--soft)}
 .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.kp p{background:var(--up);border-radius:18px;padding:14px;font-size:14px;line-height:1.3;color:var(--soft)}.kp b{display:block;font:700 32px/1.1 "Barlow Condensed",sans-serif;color:var(--ink);margin-bottom:3px}.kp p:first-child b{color:var(--a)}
 .pg{display:grid;gap:0 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}.grp{margin:28px 0 4px}
-.p{display:grid;grid-template-columns:1fr 124px;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}.p b{font-weight:600;line-height:1.25;display:block}.p span{font-size:15px;color:var(--soft)}.p .u{color:var(--ok);font-weight:600}
-.sp{display:flex;align-items:end;gap:4px;height:46px}.sp i{flex:1;border-radius:3px;min-height:4px;background:var(--line)}.sp .v{background:#8d5a52}.sp .m{background:var(--a)}
+.p{display:grid;grid-template-columns:1fr 124px;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}.p b{font-weight:600;line-height:1.25;display:block}.p span{font-size:15px;color:var(--soft)}.p .u{font-weight:600;white-space:nowrap;font-size:14px}.p .u.up{color:var(--ok)}.p .u.dn{color:var(--low)}.p .u.eq{color:var(--soft)}
+.sp{height:46px}.spk{display:block;width:100%;height:46px;color:var(--a)}.spk circle{fill:currentColor}
 .ms{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .mc{display:grid;gap:10px;grid-template-columns:repeat(2,1fr);margin-top:10px}.mc .card{padding:14px 16px}.mc .card:first-child{grid-column:1/-1}.mc h3{font:500 15px/1.3 Barlow,sans-serif;color:var(--soft)}.mc .v{font:700 34px/1.1 "Barlow Condensed",sans-serif}.mc .v small{font-size:18px;color:var(--soft)}.mc .c{font-weight:600;font-size:16px;line-height:1.3;margin-top:4px}.mc .c.g{color:var(--ok)}.mc .c span{display:block;font-weight:500;font-size:14px;color:var(--soft)}.mc svg{display:block;width:100%;height:auto;margin-top:10px}.mc .x{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}@media(min-width:760px){.mc{grid-template-columns:repeat(4,1fr)}}
 table{width:100%;border-collapse:collapse;margin-top:20px;font-variant-numeric:tabular-nums}th,td{text-align:end;padding:12px 3px;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--soft);font-weight:500}th:first-child,td:first-child{text-align:start}
@@ -168,6 +168,13 @@ bulgara:[['Zancadas con mancuernas','cuádriceps y glúteo'],'prensa'],
 'crunch-polea':['crunch-maq',['Encogimientos en el suelo','sin material']],
 'crunch-maq':['crunch-polea',['Elevaciones de piernas','colgado o en banco']]};
 const altList=id=>(ALT[id]||[]).map(a=>{const r=typeof a==='string'&&EX[a];return r?{n:r.n,c:r.m,img:window.DIBUJOS?.[r.id]}:{n:a[0],c:a[1],img:''}});
+// Gráfica de línea del peso semana a semana (124x46, 1:1 con su hueco).
+const spark=ks=>{const pts=ks.map((k,i)=>({i,k})).filter(o=>isN(o.k));if(!pts.length)return'';
+ const ys=pts.map(o=>o.k),mn=Math.min(...ys),mx=Math.max(...ys),W=124,H=46,px=4,py=7,
+ X=i=>px+i/11*(W-2*px),Y=k=>mn===mx?H/2:py+(1-(k-mn)/(mx-mn))*(H-2*py),
+ d=pts.map((o,j)=>`${j?'L':'M'}${X(o.i).toFixed(1)} ${Y(o.k).toFixed(1)}`).join(' '),
+ dots=pts.map((o,j)=>`<circle cx="${X(o.i).toFixed(1)}" cy="${Y(o.k).toFixed(1)}" r="${j===pts.length-1?3:2}" opacity="${j===pts.length-1?1:.5}"/>`).join('');
+ return `<svg class="spk" viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg>`};
 // Diferencias entre el dibujo y tu ejercicio, cuando no son idénticos.
 const OJO={'banca':'El dibujo es en multipower; tú, en la máquina de palanca con discos. Mismo gesto.','triceps-cabeza':'El dibujo lo hace con un brazo; tú, con los dos.','remo-apoyado':'El dibujo no lleva apoyo; tú, con el pecho pegado al banco.','laterales-polea':'Mismo gesto, pero tú con la polea abajo y un brazo cada vez.','hip-thrust':'El dibujo es en el suelo y sin peso; tú, con la espalda alta en el banco y la barra sobre la cadera.','bulgara':'El dibujo lleva barra; tú, una mancuerna en cada mano.','frances':'El dibujo lleva barra recta; tú, la barra Z.','curl-z':'Tú, con la barra Z.','ext-cuad':'En el dibujo se queda a medias; tú, estira las rodillas del todo.'};
 const MS=[['peso','Peso (kg)'],['cintura','Cintura (cm)'],['brazo','Brazo (cm)'],['pecho','Pecho (cm)'],['muslo','Muslo (cm)']];
@@ -305,12 +312,14 @@ function paint(){
   const a=allSets(day,week),d=doneSets(day,week);$('cnt').textContent=d+'/'+a;$('fx').textContent=d>=a?'Entreno completado':`series, ${ex} de ${DAYS[day].x.length} ejercicios`;
   document.querySelectorAll('#bar button').forEach((b,i)=>b.style.setProperty('--p',doneSets(i,week)/allSets(i,week)*100+'%'));
   let up=0,any=0,vol=0,ns=0;
-  DAYS.forEach((D,d)=>D.x.forEach(x=>{const ks=Array.from({length:12},(_,i)=>{const w=i+1,kk=kgs(x,d,w),rr=reps(x,d,w);let tv=null;for(let s=0;s<rr.length;s++){if(isN(rr[s]))ns++;if(isN(kk[s])&&isN(rr[s])){vol+=kk[s]*rr[s];tv=tv===null?kk[s]:Math.max(tv,kk[s])}}return tv}),n=ks.filter(isN),mx=Math.max(...n,0),g=n.length?mx-n[0]:0;
-    if(n.length)any++;if(g>0)up++;const p=$('pt-'+x.id);p.textContent=!n.length?'Sin datos todavía':g>0?`${f(n[0])} → ${f(mx)} kg, `:`${f(mx)} kg`;
-    if(g>0){const u=document.createElement('span');u.className='u';u.textContent='+'+f(g)+' kg';p.append(u)}
-    $('ps-'+x.id).innerHTML=ks.map(k=>isN(k)&&mx?`<i class="${k===mx?'m':'v'}" style="height:${k/mx*100}%"></i>`:'<i></i>').join('')}));
+  DAYS.forEach((D,d)=>D.x.forEach(x=>{const ks=Array.from({length:12},(_,i)=>{const w=i+1,kk=kgs(x,d,w),rr=reps(x,d,w);let tv=null;for(let s=0;s<rr.length;s++){if(isN(rr[s]))ns++;if(isN(kk[s])&&isN(rr[s])){vol+=kk[s]*rr[s];tv=tv===null?kk[s]:Math.max(tv,kk[s])}}return tv});
+    const pts=ks.map((k,i)=>({i,k})).filter(o=>isN(o.k)),p=$('pt-'+x.id),sp=$('ps-'+x.id);
+    if(!pts.length){p.textContent='Sin datos todavía';sp.innerHTML='';return}
+    any++;const first=pts[0].k,last=pts[pts.length-1].k,mx=Math.max(...pts.map(o=>o.k)),dir=last-first;if(mx>first)up++;
+    p.innerHTML=pts.length<2?`${f(last)} kg`:`${f(first)} → ${f(last)} kg <span class="u ${dir>0?'up':dir<0?'dn':'eq'}">${dir>0?'↑ +'+f(dir)+' kg':dir<0?'↓ −'+f(-dir)+' kg':'→ igual'}</span>`;
+    sp.innerHTML=spark(ks);}));
   $('kp').innerHTML=[[up,up===1?'ejercicio con más peso':'ejercicios con más peso'],[f(ns),'series hechas'],[f(Math.round(vol/100)/10),'toneladas movidas']].map(([b,t])=>`<p><b>${b}</b>${t}</p>`).join('');
-  $('pl').textContent=any?'Cada barra es una semana y la más viva es tu mejor peso. Las semanas 6 y 12 bajan a propósito.':'Cuando apuntes tu primer entreno, aquí verás el peso de cada ejercicio semana a semana.';
+  $('pl').textContent=any?'Cada punto es una semana. La flecha dice si vas subiendo o bajando respecto a tu primer registro. Las semanas 6 y 12 bajan a propósito.':'Cuando apuntes tu primer entreno, aquí verás tu progreso semana a semana.';
   let c=0;document.querySelectorAll('#cr button').forEach((b,i)=>{const on=val('m'+week,'cr'+i)===1;c+=on;b.setAttribute('aria-pressed',on)});$('crt').textContent=`Semana ${week}: ${c} de 7 días`;$('cr').setAttribute('aria-label','Creatina, semana '+week);
   MS.forEach(([k])=>fill($('m-'+k),val('m'+week,k)));
   $('mc').innerHTML=MS.map(([k,l],i)=>{const all=Array.from({length:12},(_,j)=>[j+1,val('m'+(j+1),k)]).filter(p=>isN(p[1])),upto=all.filter(p=>p[0]<=week),cur=upto.at(-1),pre=upto.at(-2);const[name,u]=l.replace(')','').split(' (');
